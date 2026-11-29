@@ -1,0 +1,213 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.Event",
+    "label": "Create table \"Event\"",
+    "summary": "Creates table \"Event\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Event"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Event\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Event\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Event\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Event\"",
+        "sql": "CREATE TABLE \"public\".\"Event\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"description\" text DEFAULT '' NOT NULL,\n  \"endDate\" timestamptz(3),\n  \"featured\" bool DEFAULT false NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"imageUrl\" text,\n  \"isPublished\" bool DEFAULT false NOT NULL,\n  \"mode\" text DEFAULT 'OFFLINE' NOT NULL,\n  \"organizer\" text,\n  \"pdfUrl\" text,\n  \"registrationFee\" text,\n  \"showOnHome\" bool DEFAULT true NOT NULL,\n  \"slug\" text NOT NULL,\n  \"startDate\" timestamptz(3) NOT NULL,\n  \"title\" text NOT NULL,\n  \"type\" text DEFAULT 'OTHER' NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"Event_mode_check_bcd740e0\" CHECK (\"mode\" IN ('VIRTUAL', 'OFFLINE', 'HYBRID')),\n  CONSTRAINT \"Event_type_check_80183823\" CHECK (\"type\" IN ('WORKSHOP', 'CONFERENCE', 'WEBINAR', 'SEMINAR', 'FDP', 'BOOTCAMP', 'TRAINING', 'OTHER'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Event\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Event\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Event\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Publication",
+    "label": "Create table \"Publication\"",
+    "summary": "Creates table \"Publication\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Publication"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Publication\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Publication\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Publication\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Publication\"",
+        "sql": "CREATE TABLE \"public\".\"Publication\" (\n  \"category\" text NOT NULL,\n  \"coverImage\" text,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"description\" text DEFAULT '' NOT NULL,\n  \"documentUrl\" text,\n  \"editors\" text,\n  \"id\" SERIAL NOT NULL,\n  \"isPublished\" bool DEFAULT false NOT NULL,\n  \"isbn\" text,\n  \"price\" text,\n  \"slug\" text NOT NULL,\n  \"status\" text DEFAULT 'UPCOMING' NOT NULL,\n  \"subtitle\" text,\n  \"title\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"year\" int4 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"Publication_status_check_3002141f\" CHECK (\"status\" IN ('UPCOMING', 'RELEASED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Publication\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Publication\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Publication\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.Event.Event_slug_key",
+    "label": "Add unique constraint on \"Event\" (slug)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Event_slug_key",
+        "table": "Event"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Event_slug_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Event_slug_key",
+          "public",
+          "\"public\".\"Event\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Event_slug_key\" on \"Event\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Event_slug_key\"",
+        "sql": "ALTER TABLE \"public\".\"Event\" ADD CONSTRAINT \"Event_slug_key\" UNIQUE (\"slug\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Event_slug_key\" exists on (slug)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Event_slug_key",
+          "public",
+          "\"public\".\"Event\"",
+          "u",
+          "[\"slug\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Publication.Publication_slug_key",
+    "label": "Add unique constraint on \"Publication\" (slug)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Publication_slug_key",
+        "table": "Publication"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Publication_slug_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Publication_slug_key",
+          "public",
+          "\"public\".\"Publication\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Publication_slug_key\" on \"Publication\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Publication_slug_key\"",
+        "sql": "ALTER TABLE \"public\".\"Publication\" ADD CONSTRAINT \"Publication_slug_key\" UNIQUE (\"slug\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Publication_slug_key\" exists on (slug)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Publication_slug_key",
+          "public",
+          "\"public\".\"Publication\"",
+          "u",
+          "[\"slug\"]"
+        ]
+      }
+    ]
+  }
+]

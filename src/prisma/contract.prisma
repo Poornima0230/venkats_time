@@ -1,0 +1,77 @@
+// use prisma-8
+
+enum EventType {
+  WORKSHOP
+  CONFERENCE
+  WEBINAR
+  SEMINAR
+  FDP
+  BOOTCAMP
+  TRAINING
+  OTHER
+}
+
+enum EventMode {
+  VIRTUAL
+  OFFLINE
+  HYBRID
+}
+
+enum PublicationStatus {
+  UPCOMING
+  RELEASED
+}
+
+model Event {
+  id              Int       @id @default(autoincrement())
+
+  title           String
+  slug            String    @unique
+  description     String    @default("")
+  organizer       String?
+
+  type            EventType @default(OTHER)
+  mode            EventMode @default(OFFLINE)
+
+  startDate       DateTime
+  endDate         DateTime?
+  registrationFee String?
+
+  imageUrl        String?
+  imagePath       String?
+
+  pdfUrl          String?
+  pdfPath         String?
+
+  isPublished     Boolean   @default(false)
+  featured        Boolean   @default(false)
+  showOnHome      Boolean   @default(true)
+
+  createdAt       DateTime  @default(now())
+  updatedAt       temporal.UpdatedAt
+}
+
+model Publication {
+  id          Int               @id @default(autoincrement())
+
+  title       String
+  slug        String            @unique
+  subtitle    String?
+  category    String
+  status      PublicationStatus @default(UPCOMING)
+
+  year        Int
+  editors     String[]          @default([])
+  features    String[]          @default([])
+  price       String?
+  isbn        String?
+  description String            @default("")
+  coverImage  String?
+
+  documentUrl String?
+
+  isPublished Boolean           @default(false)
+
+  createdAt   DateTime          @default(now())
+  updatedAt   temporal.UpdatedAt
+}
