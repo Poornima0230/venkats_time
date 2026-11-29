@@ -46,6 +46,12 @@ export default function Footer() {
     });
   }
 
+  const [year, setYear] = useState<number | null>(null);
+
+  useEffect(() => {
+    setYear(new Date().getFullYear());
+  }, []);
+
   return (
     <>
       <footer className="relative overflow-hidden bg-[#351413] text-[#fff8f0]">
@@ -181,8 +187,7 @@ export default function Footer() {
         <div className="relative border-t border-white/10 bg-black/10">
           <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-5 py-5 text-center sm:px-8 md:flex-row md:text-left lg:px-10">
             <p className="text-xs leading-5 text-[#cdb5aa]">
-              © {new Date().getFullYear()} VENKAT&apos;S TIME. All rights
-              reserved.
+              © {year ?? ""} VENKAT&apos;S TIME. All rights reserved.
             </p>
 
             <p className="text-xs text-[#cdb5aa]">
